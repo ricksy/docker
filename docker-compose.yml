@@ -1,0 +1,29 @@
+version: "3.9"
+
+services:
+  aosp:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        UID: ${UID:-1000}
+        GID: ${GID:-1000}
+    privileged: true               # needed for loopback mount
+    tty: true
+    stdin_open: true
+    working_dir: /aosp
+    environment:
+      - AOSP_EXT_SIZE=200G         # change if you want a different size
+      - AOSP_EXT_IMG=/var/lib/aosp/aosp.img
+      - AOSP_MOUNT=/aosp
+      - UID=${UID:-1000}
+      - GID=${GID:-1000}
+    volumes:
+      - aosp-data:/var/lib/aosp    # stores the ext4 image file persistently
+    ulimits:
+      nofile:
+        soft: 1048576
+        hard: 1048576
+
+volumes:
+  aosp-data:
